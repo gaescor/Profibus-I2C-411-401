@@ -1,0 +1,3 @@
+../Core/Src/DpPrm.c:56:6:DpPrm_Init	4	static
+../Core/Src/DpPrm.c:77:22:DpPrm_ChkDpv1StatusBytes	24	static
+../Core/Src/DpPrm.c:109:15:DpPrm_ChkNewPrmData	24	static

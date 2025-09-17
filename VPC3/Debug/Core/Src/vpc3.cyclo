@@ -1,0 +1,16 @@
+../Core/Src/vpc3.c:5:13:DelayUs	2
+../Core/Src/vpc3.c:28:6:Vpc3Write	1
+../Core/Src/vpc3.c:76:9:Vpc3Read	1
+../Core/Src/vpc3.c:122:6:Vpc3MemSet	2
+../Core/Src/vpc3.c:167:9:Vpc3MemCmp	3
+../Core/Src/vpc3.c:203:6:CopyFromVpc3	1
+../Core/Src/vpc3.c:251:6:CopyToVpc3	1
+../Core/Src/vpc3.c:288:6:DpAppl_SetResetVPC3Channel1	1
+../Core/Src/vpc3.c:304:6:DpAppl_ClrResetVPC3Channel1	1
+../Core/Src/vpc3.c:317:6:DpAppl_EnableInterruptVPC3Channel1	1
+../Core/Src/vpc3.c:329:6:DpAppl_DisableInterruptVPC3Channel1	1
+../Core/Src/vpc3.c:343:6:DpAppl_EnableInterruptVPC3Sync	1
+../Core/Src/vpc3.c:357:6:DpAppl_DisableInterruptVPC3Sync	1
+../Core/Src/vpc3.c:369:6:DpAppl_EnableAllInterrupts	1
+../Core/Src/vpc3.c:381:6:DpAppl_DisableAllInterrupts	1
+../Core/Src/vpc3.c:393:6:Vpc3Wait_1ms	1

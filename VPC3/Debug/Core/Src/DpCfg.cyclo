@@ -1,0 +1,2 @@
+../Core/Src/DpCfg.c:62:6:DpCfg_Init	1
+../Core/Src/DpCfg.c:85:16:DpCfg_ChkNewCfgData	7

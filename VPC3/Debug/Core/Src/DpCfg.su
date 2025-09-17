@@ -1,0 +1,2 @@
+../Core/Src/DpCfg.c:62:6:DpCfg_Init	8	static
+../Core/Src/DpCfg.c:85:16:DpCfg_ChkNewCfgData	24	static

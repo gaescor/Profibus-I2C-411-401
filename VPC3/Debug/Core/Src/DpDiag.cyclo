@@ -1,0 +1,9 @@
+../Core/Src/DpDiag.c:80:6:DpDiag_AlarmInit	1
+../Core/Src/DpDiag.c:93:6:DpDiag_Init	1
+../Core/Src/DpDiag.c:112:15:DpDiag_Alarm	5
+../Core/Src/DpDiag.c:196:15:DpDiag_SetPrmOk	4
+../Core/Src/DpDiag.c:227:15:DpDiag_SetPrmNotOk	3
+../Core/Src/DpDiag.c:256:16:DpDiag_SetCfgOk	3
+../Core/Src/DpDiag.c:284:9:DpDiag_ResetStatDiag	2
+../Core/Src/DpDiag.c:299:6:DpDiag_ResetDiagnosticBuffer	2
+../Core/Src/DpDiag.c:319:6:DpDiag_IsrDiagBufferChanged	1

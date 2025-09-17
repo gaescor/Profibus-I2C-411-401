@@ -1,0 +1,17 @@
+../Core/Src/DpAppl.c:115:16:DpAppl_TestApplEvent	2
+../Core/Src/DpAppl.c:134:13:DpAppl_SetApplEvent	1
+../Core/Src/DpAppl.c:149:13:DpAppl_CheckEvIoOut	3
+../Core/Src/DpAppl.c:177:13:DpAppl_ReadInputData	1
+../Core/Src/DpAppl.c:205:13:DpAppl_ApplicationReady	2
+../Core/Src/DpAppl.c:230:6:DpAppl_ProfibusInit	3
+../Core/Src/DpAppl.c:300:13:log_state	7
+../Core/Src/DpAppl.c:320:6:DpAppl_ProfibusMain	14
+../Core/Src/DpAppl.c:467:6:DpAppl_FatalError	1
+../Core/Src/DpAppl.c:538:6:DpAppl_MacReset	1
+../Core/Src/DpAppl.c:553:6:DpAppl_IsrGoLeaveDataExchange	2
+../Core/Src/DpAppl.c:571:6:DpAppl_IsrDxOut	1
+../Core/Src/DpAppl.c:586:6:DpAppl_IsrNewWdDpTimeout	1
+../Core/Src/DpAppl.c:609:6:DpAppl_IsrBaudrateDetect	1
+../Core/Src/DpAppl.c:623:6:DpAppl_IsrNewGlobalControlCommand	1
+../Core/Src/DpAppl.c:638:6:DpAppl_IsrNewSetSlaveAddress	1
+../Core/Src/DpAppl.c:661:6:DpAppl_IsrTimerClock	1
