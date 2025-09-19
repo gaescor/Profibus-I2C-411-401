@@ -1,0 +1,16 @@
+# Archivos de depuración y compilación
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+
+# Archivos de STM32CubeIDE
+.metadata/
+.cproject
+.project
+.settings/
+
+# Ignorar carpetas de compilación
+Debug/
+Release/

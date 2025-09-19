@@ -75,6 +75,7 @@ volatile bool i2c_tx_in_progress = false;
 #define SLAVE_ADDRESS (0x30 << 1)
 #define I2C_TIMEOUT 100
 uint8_t i2c_data[2] = {'A', 'B'};
+uint8_t i2c_rx_data[2]; // <--- Add this line
 
 // Función auxiliar para saturación
 static inline uint8_t clamp_uint8(int16_t value, uint8_t min, uint8_t max) {
@@ -346,9 +347,30 @@ int main(void)
   DpAppl_SetResetVPC3Channel1();
   DpAppl_ProfibusInit();
 
+
+/*  static uint8_t prev_outputs[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+  bool changed = false;
+  for(int i = 0; i < 8; i++) {
+      if(sDpAppl.abDpOutputData[i] != prev_outputs[i]) {
+          changed = true;
+          prev_outputs[i] = sDpAppl.abDpOutputData[i];
+      }
+  }
+  if (changed) {
+      char buf[256];
+      int n = snprintf(buf, sizeof(buf),
+          "PLC->STM: SP=%03d En=%d Rs=%d N=%02d T=%03d | STM->PLC: PV=%03d Err=%03d St=%02X Tmp=%02d Prs=%03d Flw=%03d HB=%03d CS=%02X\r\n",
+          sDpAppl.abDpOutputData[0], (sDpAppl.abDpOutputData[1] & 0x01), (sDpAppl.abDpOutputData[1] & 0x02) >> 1,
+          sDpAppl.abDpOutputData[2], sDpAppl.abDpOutputData[3],
+          sDpAppl.abDpInputData[0], sDpAppl.abDpInputData[1], sDpAppl.abDpInputData[2], sDpAppl.abDpInputData[3],
+          sDpAppl.abDpInputData[4], sDpAppl.abDpInputData[5], sDpAppl.abDpInputData[6], sDpAppl.abDpInputData[7]);
+      HAL_UART_Transmit(&huart2, (uint8_t*)buf, n, 100);
+  }*/
+
   // Mensaje de inicio del sistema I2C
-  char msg_start[] = "Sistema listo. Presione el boton para iniciar I2C.\r\n";
+  char msg_start[] = "Sistema listo. Presione el pulsador azul para iniciar I2C.\r\n";
   HAL_UART_Transmit(&huart2, (uint8_t*)msg_start, strlen(msg_start), HAL_MAX_DELAY);
+
 
   /* USER CODE END 2 */
 
@@ -369,30 +391,6 @@ int main(void)
 	  // Ejecutar simulación de proceso basada en datos del PLC
 	  simulate_process_variables();
 
-
-	/*  // Lógica I2C (no bloqueante, activada por el botón)
-	       if (buttonPressed) {
-	           buttonPressed = false; // Reinicia la bandera
-	           char msg_tx_start[] = "Pulsador detectado, iniciando transmision I2C...\r\n";
-	           HAL_UART_Transmit(&huart2, (uint8_t*)msg_tx_start, strlen(msg_tx_start), HAL_MAX_DELAY);
-
-	           // Envía datos a través de I2C
-	           HAL_StatusTypeDef res = HAL_I2C_Master_Transmit(&hi2c1, SLAVE_ADDRESS, i2c_data, 2, I2C_TIMEOUT);
-
-	           char tx_msg[50];
-	           if (res == HAL_OK) {
-	               sprintf(tx_msg, "TX OK: %c %c\r\n", i2c_data[0], i2c_data[1]);
-	           } else {
-	        	   // Si el error es BUSY, intentamos limpiar el bus
-	        	   if (res == HAL_BUSY) {
-	        		   sprintf(tx_msg, "Error en TX I2C: %d (HAL_BUSY), limpiando bus...\r\n", res);
-	        	       HAL_UART_Transmit(&huart2, (uint8_t*)tx_msg, strlen(tx_msg), HAL_MAX_DELAY);
-	        	       I2C_ClearBusyFlagErratum(&hi2c1);
-	        	   }
-	        	   sprintf(tx_msg, "Error en TX I2C: %d\r\n", res);
-	           }
-	           HAL_UART_Transmit(&huart2, (uint8_t*)tx_msg, strlen(tx_msg), HAL_MAX_DELAY);
-	       }*/
 
 	  // Lógica I2C (completamente no bloqueante)
 	     if (buttonPressed) {
@@ -415,7 +413,28 @@ int main(void)
 	             char tx_msg[50];
 	             sprintf(tx_msg, "TX OK: %c %c\r\n", i2c_data[0], i2c_data[1]);
 	             HAL_UART_Transmit(&huart2, (uint8_t*)tx_msg, strlen(tx_msg), HAL_MAX_DELAY);
-	         } else {
+
+	             // ¡¡¡NUEVA LÓGICA DE RECEPCIÓN!!!
+	             // Pausa necesaria para que el esclavo procese la recepción
+	             HAL_Delay(200);
+
+	             // Paso 2: Recibir datos del esclavo
+	             res = HAL_I2C_Master_Receive(&hi2c1, SLAVE_ADDRESS, i2c_rx_data, 2, I2C_TIMEOUT);
+
+	             HAL_Delay(50);
+
+	             if (res == HAL_OK) {
+	                 sprintf(tx_msg, "RX OK: %c %c\r\n", i2c_rx_data[0], i2c_rx_data[1]);
+	                 HAL_UART_Transmit(&huart2, (uint8_t*)tx_msg, strlen(tx_msg), HAL_MAX_DELAY);
+	             }
+	             else {
+	                 sprintf(tx_msg, "Error en RX I2C: %d\r\n", res);
+	                 HAL_UART_Transmit(&huart2, (uint8_t*)tx_msg, strlen(tx_msg), HAL_MAX_DELAY);
+	             }
+
+
+	         }
+	         else {
 	             // Error en la primera transmision. Intentar recuperar y reintentar
 	             char msg_err[] = "Error I2C, intentando recuperacion de bus y reintento...\r\n";
 	             HAL_UART_Transmit(&huart2, (uint8_t*)msg_err, strlen(msg_err), HAL_MAX_DELAY);
@@ -449,6 +468,9 @@ int main(void)
 	  // Visualizar setpoint en LED PB8 (encendido si setpoint > 0)
 //	  HAL_GPIO_WritePin(TEST_PB8_GPIO_Port, TEST_PB8_Pin, (qb0 != 0U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
+
+// HABILITAR DEBUGG POR UART DE RECEPCIÓN Y ENVIO DE PROFIBUS
+
 	  // Log de todos los bytes de salida por UART (opcional)
 	  static uint8_t prev_outputs[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 	  bool changed = false;
@@ -466,7 +488,7 @@ int main(void)
 	          sDpAppl.abDpOutputData[2], sDpAppl.abDpOutputData[3],
 	          sDpAppl.abDpInputData[0], sDpAppl.abDpInputData[1], sDpAppl.abDpInputData[2], sDpAppl.abDpInputData[3],
 	          sDpAppl.abDpInputData[4], sDpAppl.abDpInputData[5], sDpAppl.abDpInputData[6], sDpAppl.abDpInputData[7]);
-	      HAL_UART_Transmit(&huart1, (uint8_t*)buf, n, 100);
+	      HAL_UART_Transmit(&huart2, (uint8_t*)buf, n, 100);
 	  }
   }
   /* USER CODE END 3 */
